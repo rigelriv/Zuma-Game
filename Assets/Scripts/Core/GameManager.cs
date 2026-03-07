@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -7,10 +8,25 @@ public class GameManager : MonoBehaviour
     [Header("Level Data")]
     public LevelConfig levelConfig;
 
+    [Header("UI")]
+    [SerializeField] private GameObject gameOverPanel;
+
+    public bool IsGameOver { get; private set; }
+
     void Awake()
     {
-        // Singleton so any script can access GameManager.Instance.levelConfig
         if (Instance != null) { Destroy(gameObject); return; }
         Instance = this;
+    }
+
+    public void TriggerGameOver()
+    {
+        if (IsGameOver) return;
+        IsGameOver = true;
+
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(true);
+
+        Time.timeScale = 0f; // pause the game
     }
 }

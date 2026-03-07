@@ -15,7 +15,7 @@ public class PathFollower : MonoBehaviour
         _distanceTravelled += speed * Time.deltaTime;
 
         if (path.IsAtEnd(_distanceTravelled))
-            _distanceTravelled = 0f; // loop for now; later this triggers the lose condition
+            _distanceTravelled = 0f; 
 
         transform.position = path.GetPositionAtDistance(_distanceTravelled);
     }

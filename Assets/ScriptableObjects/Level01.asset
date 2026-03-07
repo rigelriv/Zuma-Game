@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61055952ba10309458cc63e11b3bbcbe, type: 3}
   m_Name: Level01
   m_EditorClassIdentifier: Assembly-CSharp::LevelConfig
-  ballMoveSpeed: 1
+  ballMoveSpeed: 1.3
   totalBallColors: 5
   ballsAtLevelStart: 15
-  totalBallsInLevel: 60
+  totalBallsInLevel: 55
   ballMatchCount: 3
   playerWaitTime: 1.5

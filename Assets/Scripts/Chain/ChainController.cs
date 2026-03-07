@@ -143,8 +143,8 @@ public class ChainController : MonoBehaviour
 
     void CheckLoseCondition()
     {
-        if (_chain.Count > 0 && path.IsAtEnd(_chain[0].distanceOnPath))
-            Debug.Log("GAME OVER — chain reached the end!");
+         if (_chain.Count > 0 && path.IsAtEnd(_chain[0].distanceOnPath))
+        GameManager.Instance.TriggerGameOver();
     }
 
     // ── Insertion ─────────────────────────────────────────────────────────────
@@ -257,7 +257,7 @@ public class ChainController : MonoBehaviour
     {
         if (_totalSpawned >= _config.totalBallsInLevel) return;
 
-        float speed = IsShooterUnlocked ? _config.ballMoveSpeed : IntroSpeed; // ← match chain speed
+        float speed = IsShooterUnlocked ? _config.ballMoveSpeed : IntroSpeed; 
         _spawnProgress += speed * Time.deltaTime;
 
         if (_spawnProgress < ballSpacing) return;
