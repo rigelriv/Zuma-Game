@@ -73,30 +73,44 @@ public class ChainController : MonoBehaviour
 
         if (gapAt == -1)
         {
-            // No gap — whole chain moves together
+            // No gap — whole chain moves forward together
             for (int i = 0; i < _chain.Count; i++)
                 _chain[i].distanceOnPath += speed * Time.deltaTime;
         }
         else
         {
-            // Gap exists: front segment holds still,
-            // back segment advances until it touches the front
-            for (int i = gapAt; i < _chain.Count; i++)
-                _chain[i].distanceOnPath += speed * Time.deltaTime;
+            bool colorsMatch = _chain[gapAt - 1].colorIndex == _chain[gapAt].colorIndex;
 
-            // Prevent back from overshooting front
-            float maxDist = _chain[gapAt - 1].distanceOnPath - ballSpacing;
-            if (_chain[gapAt].distanceOnPath >= maxDist)
-            {
-                _chain[gapAt].distanceOnPath = maxDist;
-                // Re-enforce spacing for rest of back segment
-                for (int i = gapAt + 1; i < _chain.Count; i++)
-                {
-                    float expected = _chain[i - 1].distanceOnPath - ballSpacing;
-                    if (_chain[i].distanceOnPath > expected)
-                        _chain[i].distanceOnPath = expected;
-                }
-            }
+    if (colorsMatch)
+    {
+        // Colors will match on connect — front pulls back, back pushes forward
+        for (int i = 0; i < gapAt; i++)
+            _chain[i].distanceOnPath -= speed * Time.deltaTime;
+
+        for (int i = gapAt; i < _chain.Count; i++)
+            _chain[i].distanceOnPath += speed * Time.deltaTime;
+    }
+    else
+    {
+        // No match possible — front holds still, back just closes the gap
+        for (int i = gapAt; i < _chain.Count; i++)
+            _chain[i].distanceOnPath += speed * Time.deltaTime;
+    }
+
+    // Check if both segments have met
+    float gap = _chain[gapAt - 1].distanceOnPath - _chain[gapAt].distanceOnPath;
+    if (gap <= ballSpacing + 0.06f)  // was 0.01f
+    {
+        _chain[gapAt].distanceOnPath = _chain[gapAt - 1].distanceOnPath - ballSpacing;
+        for (int i = gapAt + 1; i < _chain.Count; i++)
+        {
+            float expected = _chain[i - 1].distanceOnPath - ballSpacing;
+            if (_chain[i].distanceOnPath > expected)
+                _chain[i].distanceOnPath = expected;
+        }
+
+        CheckAndResolveMatches(gapAt);
+    }
         }
     }
 
@@ -106,7 +120,7 @@ public class ChainController : MonoBehaviour
         for (int i = 1; i < _chain.Count; i++)
         {
             float expected = _chain[i - 1].distanceOnPath - ballSpacing;
-            if (_chain[i].distanceOnPath < expected - 0.05f) // 0.05 tolerance
+            if (_chain[i].distanceOnPath < expected - 0.001f)  // was 0.05f
                 return i;
         }
         return -1;
@@ -187,30 +201,24 @@ public class ChainController : MonoBehaviour
 
         int color = _chain[index].colorIndex;
 
-        // Expand left
         int start = index;
         while (start > 0 && _chain[start - 1].colorIndex == color) start--;
 
-        // Expand right
         int end = index;
         while (end < _chain.Count - 1 && _chain[end + 1].colorIndex == color) end++;
 
         int runLength = end - start + 1;
+
+        // Temporary debug — remove once confirmed working
+        Debug.Log($"Match check: color={color}, start={start}, end={end}, runLength={runLength}, required={_config.ballMatchCount}, willDestroy={runLength >= _config.ballMatchCount}");
+
         if (runLength < _config.ballMatchCount) return;
 
-        // Destroy matched GameObjects and remove from data
         for (int i = start; i <= end; i++)
             Destroy(_chain[i].visual);
         _chain.RemoveRange(start, runLength);
 
         // TODO: GameManager.Instance.AddScore(runLength);
-
-        // Chain reaction: the balls that just became neighbors might also match
-        if (start > 0 && start < _chain.Count)
-        {
-            if (_chain[start - 1].colorIndex == _chain[start].colorIndex)
-                CheckAndResolveMatches(start);
-        }
     }
 
     // ── Color ─────────────────────────────────────────────────────────────────
