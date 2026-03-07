@@ -149,11 +149,14 @@ public class ChainController : MonoBehaviour
 
     // ── Insertion ─────────────────────────────────────────────────────────────
 
-    public void InsertBall(int nearIndex, int colorIndex, Vector3 worldPos)
+    public void InsertBall(GameObject hitVisual, int colorIndex, Vector3 worldPos)
     {
-        // Chain may be empty or index stale if balls were just destroyed this frame
-        if (_chain.Count == 0 || nearIndex < 0 || nearIndex >= _chain.Count) return;
-        
+        if (_chain.Count == 0) return;
+
+        // Find the actual current index by object reference — never stale
+        int nearIndex = _chain.FindIndex(b => b.visual == hitVisual);
+        if (nearIndex < 0) return;
+
         // Decide: insert before or after the hit ball
         // Compare worldPos to the midpoint between hit ball and the one behind it
         int insertIndex = nearIndex;

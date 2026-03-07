@@ -39,11 +39,11 @@ public class ProjectileBall : MonoBehaviour
     {
         if (!_launched) return;
 
-        // We hit a chain ball — ask ChainController to insert us
         BallVisual hitBall = other.GetComponent<BallVisual>();
         if (hitBall != null)
         {
-            _chain.InsertBall(hitBall.dataIndex, colorIndex, transform.position);
+            _launched = false; // ← prevent second hit before Destroy takes effect
+            _chain.InsertBall(hitBall.gameObject, colorIndex, transform.position);
             Destroy(gameObject);
         }
     }
